@@ -6,6 +6,16 @@
 
 Sky and Alex chose A for all eight decisions, including the supporting recommendations and tests. The team is comfortable with Rust. Use the [development guide](../development.md) to start the trials. Record the results before committing to a framework across every platform. The goals, entry points and permissions for an [OS assistant](https://github.com/Sktler/aurora-web/issues/26) are deferred. The prototypes can proceed independently. The [architecture](overview.md), [accepted product scope](../product/scope.md#decision-record) and [feature inventory](../product/features.md) still apply. Use the [linked board](https://github.com/users/Sktler/projects/3) for work and evidence.
 
+## Personal companion trial decisions
+
+Sky and Alex agreed on this order for the first trial. These are implementation choices. Completion and evidence belong on the linked issues.
+
+- [TALK](https://github.com/Sktler/aurora-web/issues/2) · Start the first live model test with a local Ollama instance on a capable computer. Keep the model and provider replaceable and test a supported cloud connection separately with explicit consent. No model, subscription or paid account is required for the simulator. See [AI decisions](ai.md#decision-record).
+- [START](https://github.com/Sktler/aurora-web/issues/1) · Test verified operating-system unlock on a personal device first. Then test independent profile unlocking on shared devices, including switches and inactivity. Test profile selectors confer no real identity or authority. See [data decisions](data.md#decision-record).
+- [PLAN](https://github.com/Sktler/aurora-web/issues/4) · Start with in-app reminders. Follow with native background delivery and missed-alert recovery. Test denial, restart, sleep and duplicate prevention. An in-app announcement does not prove background delivery.
+
+Operating-system assistant goals remain deferred. The installed app must continue to work independently of a hub.
+
 ## Decisions
 
 ### 1. Which interface should we build once?
