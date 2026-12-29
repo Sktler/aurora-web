@@ -1,0 +1,48 @@
+{
+  "name": "aurora-web",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "packageManager": "npm@11.21.3",
+  "engines": {
+    "node": ">=26.15.1 <27",
+    "npm": ">=11"
+  },
+  "workspaces": [
+    "apps/web",
+    "apps/installed",
+    "packages/*"
+  ],
+  "scripts": {
+    "doctor": "node scripts/doctor.mjs",
+    "dev": "npm run dev --workspace @aurora/web",
+    "dev:desktop": "npm run dev --workspace @aurora/installed",
+    "dev:hub": "npm run build:web && cargo run --locked -p aurora-hub",
+    "build:web": "npm run build -w @aurora/web",
+    "build:desktop": "npm run tauri -w @aurora/installed -- build --debug --no-bundle",
+    "build:hub": "npm run build:web && cargo build --locked -p aurora-hub",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "test:hub": "playwright test --config playwright.hub.config.ts",
+    "check:web": "npm run typecheck && npm run lint && npm test && npm run build:web && npm run build -w @aurora/installed",
+    "check:rust": "cargo fmt --all --check && cargo clippy --workspace --locked --all-targets -- -D warnings && cargo test --workspace --locked",
+    "check": "npm run check:web && npm run check:rust && npm run test:e2e && npm run test:hub"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.1",
+    "@tauri-apps/cli": "2.13.1",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "typescript": "~6.0.0",
+    "typescript-eslint": "8.79.0",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "hub": { "protocolVersion": 1, "host": "hub", "simulated": true },
+  "desktop": { "protocolVersion": 1, "host": "desktop", "simulated": true }
+}

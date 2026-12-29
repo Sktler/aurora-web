@@ -1,0 +1,38 @@
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import examples from '../../../contracts/preview.json';
+import { parsePreviewInfo, simulatedClient } from './index';
+
+describe('preview contract', () => {
+  it('accepts the Rust examples only for their intended host', () => {
+    expect(parsePreviewInfo(examples.desktop, 'desktop')).toBe('desktop');
+    expect(parsePreviewInfo(examples.hub, 'hub')).toBe('hub');
+    for (const invalid of [null, {}, examples.desktop,
+      { ...examples.hub, simulated: false }, { ...examples.hub, protocolVersion: 2 }]) {
+      expect(() => parsePreviewInfo(invalid, 'hub')).toThrow();
+    }
+  });
+});
+
+describe('simulated conversation', () => {
+  afterEach(() => { vi.useRealTimers(); });
+
+  it('clears pending work when cancelled', async () => {
+    vi.useFakeTimers();
+    const controller = new AbortController();
+    const pending = simulatedClient.reply('Hello', controller.signal);
+    controller.abort();
+    await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('handles cancellation before dispatch', async () => {
+    await expect(simulatedClient.reply('Hello', AbortSignal.abort())).rejects.toMatchObject({ name: 'AbortError' });
+  });
+
+  it('does not echo submitted content', async () => {
+    vi.useFakeTimers();
+    const pending = simulatedClient.reply('synthetic private text', new AbortController().signal);
+    await vi.runAllTimersAsync();
+    await expect(pending).resolves.not.toContain('synthetic private text');
+  });
+});
