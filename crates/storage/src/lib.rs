@@ -1,4 +1,6 @@
-//! No production schema or personal data yet. Keep every development store isolated.
+//! Synthetic development data only. Keep the hub separate from installed trials.
+
+pub mod trial;
 
 use rusqlite::{Connection, Result};
 

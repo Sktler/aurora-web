@@ -13,7 +13,7 @@
     "windows": [{ "label": "main", "title": "Aurora", "width": 1050, "height": 740, "minWidth": 360, "minHeight": 520 }],
     "security": {
       "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-src 'none'",
-      "capabilities": [{ "identifier": "main-local", "windows": ["main"], "permissions": [] }]
+      "capabilities": [{ "identifier": "main-local", "windows": ["main"], "permissions": ["allow-preview-info", "allow-trial-reminder"] }]
     }
   },
   "bundle": { "active": false }

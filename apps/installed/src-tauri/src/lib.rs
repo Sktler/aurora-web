@@ -1,3 +1,5 @@
+mod reminder;
+
 use aurora_core::{Host, PreviewInfo};
 
 #[tauri::command]
@@ -12,7 +14,10 @@ pub fn run() {
             aurora_storage::PreviewStore::open()?.check()?;
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![preview_info])
+        .invoke_handler(tauri::generate_handler![
+            preview_info,
+            reminder::trial_reminder
+        ])
         .run(tauri::generate_context!())
         .expect("could not start the Aurora development app");
 }
