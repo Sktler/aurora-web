@@ -2,6 +2,46 @@
 
 Work from the `aurora-web` root. The browser, installed app and local hub can start independently. The [technical decisions](architecture/technical-foundation.md#decision-record) explain the boundaries and the [first trial](architecture/technical-foundation.md#7-which-experiments-should-lead-development) describes where to take this setup.
 
+## Start from a fresh checkout
+
+Use a GitHub account with access to [Sktler/aurora-web](https://github.com/Sktler/aurora-web). Authenticate Git with your usual credential manager. The [project board](https://github.com/users/Sktler/projects/3) has separate permissions. GitHub CLI is optional. If using it, check the account with `gh auth status` and read an issue with `gh issue view 1 --repo Sktler/aurora-web --comments`. Never paste tokens into chat or commit credentials.
+
+```sh
+git clone https://github.com/Sktler/aurora-web.git
+cd aurora-web
+git branch --show-current
+git status --short --branch
+```
+
+Check the issue for the base branch. `main` is the shared foundation. For the personal companion trial while it is unmerged, run `git switch prototype/personal-companion` in the fresh clone. Read the guide on that branch. For parallel work, create a topic branch from the agreed base, for example `git switch -c work/start-03`. Avoid sharing a working branch with another agent. Open just the `aurora-web` directory in your editor.
+
+Start with the [browser prerequisites](#prepare-another-checkout) below. The browser needs only Git, the pinned Node distribution and npm. Add Rust and native tools by target. The PowerShell helper is optional and does not install prerequisites. Follow the version files when they change.
+
+## Working with Copilot or another agent
+
+Read the [shared rules](../AGENTS.md), [product scope](product/scope.md#decision-record), [architecture overview](architecture/overview.md) and [prototype decisions](architecture/technical-foundation.md) before implementation. Use the relevant issue and linked design record for details. No prior chat, local memory or WPF checkout is required.
+
+In VS Code, sign in to GitHub Copilot with an account that has access. Open a new chat at the repository root. Check the loaded instructions in the editor and try this read-only task before allowing edits.
+
+> Read AGENTS.md and the technical foundation. Identify my current branch and its differences from main. Read Sktler/aurora-web issue #1 if you have access. Summarize START-03, where profile switching is implemented on this branch, what is simulated, and the tests you would run. Report unavailable tools or missing files. Do not edit, post or push anything.
+
+If the agent cannot read an issue, supply its current acceptance text and relevant decisions. Confirm the branch and check IDs before editing. Review proposed diffs, tests, issue updates and authorization-sensitive behavior yourself. Do not give the agent production data or a broad access token. See [supported Copilot instruction formats](https://docs.github.com/en/copilot/reference/custom-instructions-support).
+
+A hosted agent has a separate environment. For a Linux web and hub task, provision the pinned Node and Rust versions, run `npm ci`, `rustup show active-toolchain`, `npm run doctor -- --hub` and `npx playwright install --with-deps chromium --only-shell`. Use `npm run check:web`, `cargo test --locked`, `npm run test:e2e` and `npm run test:hub`. A Linux browser result cannot establish Windows WebView2 or physical phone behavior. See the [CI jobs](../.github/workflows/foundation.yml).
+
+### Report work on GitHub
+
+Keep acceptance criteria in the issue. For each meaningful implementation update, edit or add a concise progress note with the relevant fields below. If issue or project writes are unavailable, put the completed note and pending board action in the handoff for someone with access.
+
+```text
+Refs #<issue> · <check IDs> · <branch and tested SHA or PR>
+Changed — <observable behavior>
+Verified — <environment, commands, result, real or simulated>
+Remaining — <untested cases, limits, next check or blocker>
+Documentation — <updated paths or reason no change is needed>
+Board — <verified status or action still needed>
+```
+
 ## Start on the configured Windows PC
 
 Run these commands in a fresh PowerShell session from the repository root. The first line has a dot followed by a space.
