@@ -404,9 +404,9 @@ Each row names an outcome, where it runs and evidence to collect. The linked [Gi
 | EXTEND-07 | Explore | Services | Optional offerings | Assess a standalone web client, Aurora-managed AI subscriptions and branded hardware separately. None is a prerequisite for personal use. |
 | EXTEND-08 | Plan | App + hub | Additional data options | Evaluate stronger profile locks, opt-in encrypted trash, independent sensor retention, shared-role previews and explicit remote action exceptions. Recheck recovery, deletion and consent before enabling each. |
 
-### OS
+### OS integration for the Aurora Assistant
 
-[Explore Aurora as an optional operating system assistant](https://github.com/Sktler/aurora-web/issues/26) · Explore integration with the operating system where supported. Preserve independent app use and individual device permissions. This is a long-term direction with no release commitment.
+[Explore Aurora as an optional operating system assistant](https://github.com/Sktler/aurora-web/issues/26) · This section is specifically about the Aurora Assistant integrating with an existing operating system. It is not the separate Aurora OS project described below. Keep the Assistant's codebase, services, memory, permissions and release process separate from any operating-system project.
 
 | Check | Scope | Surface | Outcome | Evidence to collect |
 | --- | --- | --- | --- | --- |
@@ -414,3 +414,197 @@ Each row names an outcome, where it runs and evidence to collect. The linked [Gi
 | OS-02 | Explore | Desktop | Reviewable context | Request current-tab, selected text, clipboard history or app context only when authorized. Redact, expire and clear data. Keep navigation and external actions separately approved. |
 | OS-03 | Explore | App | System health | Use local CPU, memory, storage and related metrics for an optional explanation. Separate recommendations from approved remediation and avoid background tracking. |
 | OS-04 | Explore | Mobile | Native capabilities | Assess NFC, supported radio controls, default assistant registration and secure unlock per platform. Test denied permissions, unsupported devices and return to ordinary app use. |
+
+### OS project research: GleamOS and MUGEN
+
+**Purpose of this section.** Record the source material for the separate operating-system direction being explored. The two reference projects are GleamOS and MUGEN OS. This is a research and preference record, not authorization to change either upstream project, and not a claim that every advertised feature has been independently tested.
+
+**Project separation — confirmed direction**
+
+- The operating-system research and future OS work are documented here under the OS heading.
+- The Aurora Assistant remains a separate project. Its application, AI services, models, memory, permissions and release process must not be merged into the operating-system codebase.
+- GleamOS is the preferred foundation/reference because the user wants to use GleamOS rather than replace its base.
+- Preserve GleamOS as it exists in its own repository. Do not replace or redesign its Debian base, desktop environment, appearance, packages, configurations or existing functionality as part of this planning.
+- MUGEN OS is the second reference. The user wants its useful features considered alongside GleamOS, not to replace GleamOS with MUGEN.
+- Any proposed addition, adaptation or compatibility change must be labeled as a recommendation, optional idea, research item or test requirement. It is not approved merely because it appears in this inventory.
+
+#### Reference A: GleamOS — existing foundation to preserve
+
+**Primary source:** [Spidermonkey1234/gleam-os repository](https://github.com/Spidermonkey1234/gleam-os) · [Official GleamOS website](https://spidermonkey1234.github.io/gleam-os/) · [README](https://github.com/Spidermonkey1234/gleam-os/blob/main/README.md) · [Changelog](https://github.com/Spidermonkey1234/gleam-os/blob/main/CHANGELOG.md) · [Releases](https://github.com/Spidermonkey1234/gleam-os/releases)
+
+**What the source describes**
+
+- Debian 13 (Trixie) foundation.
+- Cutefish desktop environment on native Wayland.
+- Liquid-glass visual treatment, with a lighter mode intended for older or less capable graphics hardware.
+- Lightweight design intended to support older computers as well as modern PCs.
+- Native C and GTK utilities, global keyboard shortcuts and low-idle-overhead design.
+- Light and dark appearance, desktop wallpapers and animated/video wallpaper options.
+- Spotlight-style search and application launching.
+- Gleam Store for Flathub and Debian applications.
+- Gleam Updater, GitHub Releases-based updates, package verification and rollback snapshots.
+- Clipboard history and search.
+- Web Apps tool for making websites launch as standalone desktop applications.
+- First-boot welcome and optional starter application packs.
+- System health and resource reporting, including CPU, memory and graphics information.
+- Gaming mode/Game Boost, Steam, Heroic, DXVK and Proton-related setup.
+- Hardware support and tuning, including firmware, CPU microcode, graphics-driver support, ZRAM and older-PC/legacy-GPU accommodations.
+- Wi-Fi printing support and audio, Bluetooth and media codec support.
+- Screenshot tools and a Gleam command-line utility suite.
+- Windows application compatibility through Wine for formats such as EXE and MSI.
+- Android application compatibility through Waydroid for APK and XAPK.
+- macOS application compatibility through Darling for DMG and APP, as described by the project.
+- Linux application formats including DEB, RPM, AppImage and Flatpak-related formats.
+- Archive handling and direct opening/installation workflows for supported application formats.
+- Installation from a live USB, clean installation and dual-boot installation alongside Windows.
+- A one-time reboot option to select Windows from the installed system.
+- Open-source project published under the MIT License.
+
+**Version/source note:** The repository README content retrieved for this inventory describes version 1.2.4. The repository Releases page separately lists GleamOS 1.2.6 on December 29, 2026, with compatibility and boot fixes. Use the Releases page and current repository files as the authority for the latest version; do not treat older README feature/version text as proof of the latest build's exact state.
+
+**Preservation requirement — confirmed:** Keep the existing GleamOS base and experience intact. The intention is to use GleamOS as the starting point/reference and retain its current desktop, look, system components and features, rather than replace them. Any future Aurora-specific work must be designed so it does not silently alter the upstream GleamOS repository.
+
+#### Reference B: MUGEN OS — feature and design inspiration
+
+**Primary source:** [MUGEN OS official website](https://mugenos.fun/) · [MUGEN guide](https://mugenos.fun/)
+
+The official MUGEN website describes these feature areas:
+
+**Desktop, appearance and window management**
+- Wallpaper-driven colors applied across bars, windows, widgets, icons and applications.
+- Smoked-glass/frosted-glass visual style and monochrome glass dock.
+- Floating island bar, time and quick-switch controls.
+- Multiple desktop layout choices, including MUGEN's own layout, a Windows-like taskbar/Start-menu layout and a macOS-like top-bar/dock layout.
+- Widgets that can be freely positioned.
+- Bars that can be placed on different screen edges.
+- Multiple displays with individual appearance choices.
+- Window tiling, scrolling and floating arrangements.
+- Light appearance option, font choices, corner shapes, transparency/glass effects and animation settings.
+- A collection of static and animated wallpapers.
+- Music card with moving lyrics.
+- Interactive/actionable notifications.
+
+**Search, shortcuts and quick controls**
+- Unified search for applications, files, settings, calculations and web results.
+- Clipboard history for copied text, links, colors and pictures.
+- Emoji, symbols and GIF picker.
+- Quick switches for Wi-Fi, Bluetooth, sound, lighting, focus and gaming mode.
+- Shortcut guide that demonstrates what keyboard shortcuts do.
+- Keyboard-first access to common actions.
+
+**Assistant and AI features advertised by MUGEN**
+- Jean assistant, usable by voice or text.
+- Wake phrase and keyboard shortcut activation.
+- Multiple selectable voices and voice recognition designed to handle background noise and misheard words.
+- Opening applications, changing settings, finding files and answering questions.
+- Confirmation before consequential actions such as buying, sending, deleting or handling passwords.
+- A global AI-off control and separate controls for individual AI features.
+- Voice typing and assistant suggestions.
+
+**Security and privacy features advertised by MUGEN**
+- Kekkai security overview covering firewall, updates, startup applications and new downloads.
+- Optional on-demand virus scanning.
+- Face-based unlocking for the lock screen, locked applications and passkeys, with password fallback.
+- Per-application hide and lock options, including renaming, changing icons and making a second copy.
+- Passkey management and passkey-based website sign-in.
+- Security prompts before consequential assistant actions.
+
+**Built-in applications and system tools**
+- Arc browser with ad blocking, tab layout choices, typing suggestions and built-in video playback.
+- Browser developer tools for page code, console, network inspection and mobile/tablet viewport testing.
+- File manager with tabs, recent files, drive access and archive opening.
+- Application store that brings multiple application sources together and manages an installation queue and updates.
+- Android Phone Link for messages, calls, notifications, file transfer and clipboard sharing.
+- Activity/resource monitor for processor, memory and graphics usage, including ending unresponsive processes.
+- Drive/storage feature described as files only the user can read.
+- Mail, Notepad, Calculator, picture, video and document tools.
+- Sound controls with equalizer and microphone-cleanup features.
+- Websites installable as applications, including background operation.
+
+**Application compatibility and software sources advertised by MUGEN**
+- Arch packages.
+- AUR packages.
+- AppImage.
+- Ubuntu DEB packages.
+- Fedora RPM packages.
+- Flatpak.
+- Android applications.
+- Windows applications through compatibility layers.
+- macOS applications through compatibility layers.
+- The website cautions that compatibility varies: some Windows and macOS applications may not work.
+
+**Gaming and graphics**
+- Gaming mode intended to prioritize resources for a game.
+- Keyboard and mouse support for Android games.
+- Graphics-driver installation assistance.
+- Steam integration and support for Steam-related windows.
+- Android applications alongside desktop windows.
+
+**System, updates and distribution**
+- Signed updates from a central location.
+- Ability to roll back to the previous system version with one command.
+- Ability to run alongside Windows.
+- Seven languages, as advertised by the website.
+- Ability to run commands/packages from Arch, Ubuntu and Fedora sources, as advertised.
+- Public feature requests without requiring an account.
+
+**Important separation:** MUGEN's Jean assistant is a feature of MUGEN OS. It is not the Aurora Assistant. If assistant-like functionality is considered for the OS, it must remain optional and must not merge the separate Aurora Assistant project into the OS.
+
+#### What the user wants to achieve
+
+**Confirmed user preferences**
+1. Use GleamOS as the preferred foundation/reference for the OS direction.
+2. Keep GleamOS itself as it currently exists in its repository. Preserve its Debian 13 foundation, desktop, appearance, existing system components and functionality.
+3. Consider both GleamOS and MUGEN OS. Do not discuss only one; retain both as named source projects in this planning document.
+4. Bring together the useful features of both systems in the intended Aurora experience, while treating GleamOS as the base to preserve and MUGEN as a source of feature/design inspiration.
+5. Include the features of both reference operating systems and the user's intended direction in the OS planning record.
+6. Keep the Aurora Assistant completely separate from the OS project.
+7. The user intends to test/develop with Windows available in a dual-boot setup; preserve Windows access and avoid risking the existing Windows installation.
+
+**Recommended approach — not yet approved**
+- Start by documenting and testing the existing GleamOS installation and repository before designing any changes.
+- Create a feature-by-feature comparison matrix: already present in GleamOS, advertised by MUGEN, desired for Aurora, technically compatible, and requiring investigation.
+- Prefer reusing existing GleamOS capabilities over duplicating them.
+- Investigate MUGEN-inspired features one at a time. Favor features that can be added independently without replacing GleamOS components.
+- Keep visual redesign, desktop-shell replacement, package-source mixing, assistant integration and changes to system services as separate decisions requiring explicit review.
+- Test proposed changes in a virtual machine or spare drive before touching a dual-boot machine.
+- Preserve a reliable recovery path and verify Windows boot access before any disk or bootloader work.
+
+#### Feature adoption checklist — recommendations, not commitments
+
+| Feature area | GleamOS source | MUGEN source | Aurora OS planning status |
+| --- | --- | --- | --- |
+| Debian 13 foundation and existing GleamOS desktop | Yes | Not established by MUGEN website | Preserve GleamOS unchanged |
+| Liquid/glass appearance and wallpaper tools | Yes | Yes, with wallpaper-driven colors and layout options | Preserve GleamOS; study optional refinements |
+| Desktop layouts, widgets and window arrangements | Some desktop features described | Broad layout/widget/window choices described | Research compatibility before proposing additions |
+| Spotlight/unified search and shortcuts | Yes | Yes | Compare existing behavior; recommend only non-disruptive improvements |
+| Clipboard history | Yes | Yes | Preserve existing GleamOS capability; compare workflow |
+| Application store and updates | Gleam Store and Gleam Updater | Unified multi-source Store and updates | Preserve GleamOS tools; research any additional sources carefully |
+| Windows application compatibility | Wine | Compatibility layer | Preserve and test actual supported applications |
+| Android application compatibility | Waydroid | Android app support | Preserve and test actual supported applications |
+| macOS application compatibility | Darling | Compatibility layer | Preserve and test actual supported applications |
+| Gaming and graphics support | Game Boost, Steam/Heroic/DXVK/Proton features | Gaming mode, Steam and Android game controls | Compare hardware-specific behavior and test |
+| Phone integration | Not listed as a core README feature | Android Phone Link | Optional research |
+| Security overview and app locking | Existing security/update components vary by implementation | Kekkai overview, optional scanner, face unlock, app locks and passkeys | Research each separately; do not assume feature parity |
+| Assistant and voice control | Not the same as the separate Aurora Assistant | Jean assistant and voice features | Keep Aurora Assistant separate; any OS-native helper requires a separate decision |
+| System activity and health | Gleam system health tools | Activity/resource monitor | Preserve GleamOS health tools; compare gaps |
+| Built-in productivity/media apps | Existing utilities and web apps | Browser, files, mail, notes, calculator, media and sound tools | Optional; assess usefulness and dependencies |
+| Signed updates and rollback | Gleam Updater and rollback snapshots | Signed updates and one-command rollback | Preserve GleamOS updater path; verify recovery behavior |
+| Windows dual boot | Installer and Windows boot options described | Runs beside Windows | Preserve Windows boot access; test on separate media first |
+
+#### Source and verification rules
+
+- The upstream repositories and official project websites are source material, not instructions to copy or modify their code.
+- Feature descriptions above reflect what the projects publish. They do not prove every feature works on the user's hardware or in the current release.
+- Verify version-specific details against the current GleamOS release, source files, build scripts and actual tests before making compatibility claims.
+- Verify MUGEN features against its official guide or implementation before assuming they can be reproduced on Debian 13/Cutefish/Wayland.
+- Record each decision as **Confirmed**, **Recommended**, **Optional**, **Needs research**, **Needs testing** or **Not approved**.
+- Do not change the GleamOS repository, merge the Aurora Assistant into the OS, replace the Debian base or modify the Windows boot setup as part of this documentation work.
+
+**Sources consulted**
+1. GleamOS repository and README: https://github.com/Spidermonkey1234/gleam-os
+2. GleamOS official website: https://spidermonkey1234.github.io/gleam-os/
+3. GleamOS changelog: https://github.com/Spidermonkey1234/gleam-os/blob/main/CHANGELOG.md
+4. GleamOS releases: https://github.com/Spidermonkey1234/gleam-os/releases
+5. MUGEN OS official website and published feature descriptions: https://mugenos.fun/
+6. Existing Aurora Assistant OS exploration issue: https://github.com/Sktler/aurora-web/issues/26
