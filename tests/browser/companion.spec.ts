@@ -260,3 +260,25 @@ test('Voice chat listens again only after the reply has been read', async ({ pag
   await expect(button).toHaveAttribute('aria-pressed', 'false');
   expect((await mic(page)).at(-1)).toBe('abort');
 });
+
+test('Download App lists each system, and no store or installer is claimed', async ({ page }, info) => {
+  await page.goto('/');
+  const choose = async (name: string) => {
+    if (info.project.name === 'narrow') await page.getByRole('button', { name: 'Menu', exact: true }).click();
+    await page.getByRole('button', { name: 'Download App' }).click();
+    await page.getByRole('button', { name, exact: true }).click();
+  };
+  const dialog = page.getByRole('dialog', { name: /Get Aurora/ });
+  const close = () => dialog.getByRole('button', { name: 'Close' }).click();
+  for (const name of ['Windows', 'macOS', 'Linux']) {
+    await choose(name);
+    await expect(dialog).toContainText('no installer yet');
+    await expect(dialog.getByRole('link', { name: 'GitHub repository' })).toHaveAttribute('href', 'https://github.com/Sktler/aurora-web');
+    await close();
+  }
+  await choose('Phone');
+  await expect(dialog.getByRole('button', { name: /Google Play/ })).toBeDisabled();
+  await expect(dialog.getByRole('button', { name: /App Store/ })).toBeDisabled();
+  await close();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});

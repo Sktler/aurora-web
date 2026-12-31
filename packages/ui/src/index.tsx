@@ -80,6 +80,25 @@ const navItems: Page[] = [
   'Premium',
 ];
 
+const repository = 'https://github.com/Sktler/aurora-web';
+
+const systems = {
+  Windows: {
+    needs: 'For the Windows app you also need Rust and the Microsoft C++ build tools.',
+    tested: 'The desktop app builds in our automated checks.',
+  },
+  macOS: {
+    needs: 'For the Mac app you also need Rust and the Apple developer tools.',
+    tested: 'Aurora has not been tested on a Mac yet.',
+  },
+  Linux: {
+    needs: 'For the Linux app you also need Rust, WebKitGTK and the Tauri system libraries.',
+    tested: 'The web version is tested on Linux. The desktop app is not yet.',
+  },
+};
+
+const platforms = ['Windows', 'macOS', 'Linux', 'Phone'] as const;
+
 const workspaceItems: Page[] = ['Projects', 'Files', 'Memory'];
 const moreItems: Page[] = ['Plugins', 'Help'];
 
@@ -181,6 +200,9 @@ export function Preview({
   const input = useRef<HTMLInputElement>(null);
   const log = useRef<HTMLDivElement>(null);
   const menu = useRef<HTMLDialogElement>(null);
+  const downloads = useRef<HTMLDialogElement>(null);
+  const [system, setSystem] = useState<(typeof platforms)[number]>('Windows');
+  const [choosing, setChoosing] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const moveFocus = useRef(false);
 
@@ -386,9 +408,59 @@ export function Preview({
     }
   }
 
-  function download() {
+  function download(name: (typeof platforms)[number]) {
+    setChoosing(false);
     menu.current?.close();
-    setNotice('The Aurora-Web app download has not been configured yet.');
+    setSystem(name);
+    downloads.current?.showModal();
+  }
+
+  useEffect(() => {
+    if (!choosing) return;
+    const outside = (event: PointerEvent) => {
+      if (!(event.target instanceof Element && event.target.closest('.aura-downloads'))) {
+        setChoosing(false);
+      }
+    };
+    document.addEventListener('pointerdown', outside);
+    return () => document.removeEventListener('pointerdown', outside);
+  }, [choosing]);
+
+  function downloadMenu() {
+    return (
+      <div
+        className="aura-downloads"
+        onKeyDown={event => {
+          if (event.key === 'Escape' && choosing) {
+            event.preventDefault();
+            event.stopPropagation();
+            setChoosing(false);
+            event.currentTarget.querySelector('button')?.focus();
+          }
+        }}
+      >
+        <button
+          type="button"
+          className="aura-download"
+          aria-expanded={choosing}
+          onClick={() => setChoosing(open => !open)}
+        >
+          Download App <span aria-hidden="true">▾</span>
+        </button>
+
+        {choosing && (
+          <ul aria-label="Download for">
+            {platforms.map(name => (
+              <li key={name}>
+                <button type="button" onClick={() => download(name)}>
+                  {name}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    );
   }
 
   function navButton(item: Page, className: string, label: string = item) {
@@ -927,6 +999,89 @@ export function Preview({
           box-shadow: inset 3px 0 #a47aff;
         }
 
+        .aura-app .aura-composer form button.aura-voice {
+          background: transparent;
+          border: 1px solid #40334f;
+          font-size: 18px;
+        }
+
+        .aura-app .aura-composer form button.aura-voice[aria-pressed="true"] {
+          background: #211a31;
+          border: 2px solid #8af6dc;
+        }
+
+        @media (max-width: 560px) {
+          .aura-composer form {
+            flex-wrap: wrap;
+            justify-content: flex-end;
+          }
+
+          .aura-composer input {
+            flex-basis: 100%;
+          }
+        }
+
+        .aura-downloads {
+          position: relative;
+        }
+
+        .aura-downloads ul {
+          position: absolute;
+          right: 0;
+          top: calc(100% + 6px);
+          z-index: 25;
+          min-width: 100%;
+          margin: 0;
+          padding: 6px;
+          list-style: none;
+          border: 1px solid #44335c;
+          border-radius: 10px;
+          background: #14131b;
+        }
+
+        .aura-downloads li button {
+          width: 100%;
+          padding: 0 14px;
+          border-radius: 7px;
+          text-align: left;
+          color: white;
+        }
+
+        .aura-downloads li button:hover {
+          background: #211a31;
+        }
+
+        .aura-menu .aura-downloads ul {
+          position: static;
+          margin-top: 6px;
+        }
+
+        .aura-app dialog.aura-get {
+          width: min(460px, 100% - 24px);
+          max-height: calc(100dvh - 24px);
+          overflow-y: auto;
+        }
+
+        .aura-get p,
+        .aura-get ol {
+          margin: 0 0 14px;
+          line-height: 1.5;
+        }
+
+        .aura-systems {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px;
+          margin-bottom: 14px;
+        }
+
+        .aura-links a {
+          display: flex;
+          align-items: center;
+          min-height: 44px;
+          color: #c6a7ff;
+        }
+
         .aura-clear[aria-pressed="true"] {
           border-color: #8af6dc;
         }
@@ -996,7 +1151,8 @@ export function Preview({
 
           .aura-sidebar,
           .aura-topbar .aura-nav,
-          .aura-topbar .aura-download {
+          .aura-topbar .aura-download,
+          .aura-topbar .aura-downloads {
             display: none;
           }
 
@@ -1128,13 +1284,7 @@ export function Preview({
           {navItems.map(item => navButton(item, ''))}
         </nav>
 
-        <button
-          type="button"
-          className="aura-download"
-          onClick={download}
-        >
-          Download App
-        </button>
+        {downloadMenu()}
 
         <button
           type="button"
@@ -1160,12 +1310,56 @@ export function Preview({
           )}
         </nav>
 
+        {downloadMenu()}
+      </dialog>
+
+      <dialog
+        ref={downloads}
+        className="aura-get"
+        aria-labelledby="aura-get-title"
+      >
+        <h2 id="aura-get-title">Get Aurora for {system === 'Phone' ? 'your phone' : system}</h2>
+
+        {system === 'Phone' ? (
+          <>
+            <p>Aurora is not in an app store yet, so there is nothing to install.</p>
+            <div className="aura-systems">
+              <button type="button" className="aura-clear" disabled>
+                Google Play: not listed yet
+              </button>
+              <button type="button" className="aura-clear" disabled>
+                Apple App Store: not listed yet
+              </button>
+            </div>
+            <p>For now, use Aurora in your phone’s web browser.</p>
+          </>
+        ) : (
+          <>
+            <p>
+              There is no installer yet. You can download the project from
+              GitHub and run it yourself.
+            </p>
+            <ol>
+              <li>Download the project and unzip it.</li>
+              <li>Install Node.js 26.15.1.</li>
+              <li>In the project folder, run <code>npm ci</code>, then <code>npm run dev</code>.</li>
+            </ol>
+            <p>{systems[system].needs} Then run <code>npm run dev:desktop</code>.</p>
+            <p>{systems[system].tested}</p>
+            <p className="aura-links">
+              <a href={`${repository}/archive/refs/heads/main.zip`}>Download from GitHub (.zip)</a>
+              <a href={`${repository}/blob/main/docs/development.md`} target="_blank" rel="noreferrer">Setup guide</a>
+              <a href={repository} target="_blank" rel="noreferrer">GitHub repository</a>
+            </p>
+          </>
+        )}
+
         <button
           type="button"
-          className="aura-download"
-          onClick={download}
+          className="aura-clear"
+          onClick={() => downloads.current?.close()}
         >
-          Download App
+          Close
         </button>
       </dialog>
 
@@ -1288,40 +1482,6 @@ export function Preview({
           )}
 
           <div className="aura-composer">
-            <div className="aura-trial">
-              <button
-                type="button"
-                className="aura-clear"
-                aria-pressed={listening}
-                disabled={pending}
-                onClick={toggleSpeak}
-              >
-                {listening ? '🎤 Listening… press to stop' : '🎤 Speak'}
-              </button>
-
-              {canSpeak && (
-                <>
-                  <button
-                    type="button"
-                    className="aura-clear"
-                    aria-pressed={aloud}
-                    onClick={toggleAloud}
-                  >
-                    {aloud ? '🔊 Read aloud: on' : '🔈 Read aloud: off'}
-                  </button>
-
-                  <button
-                    type="button"
-                    className="aura-clear"
-                    aria-pressed={voiceChat}
-                    onClick={toggleVoiceChat}
-                  >
-                    {voiceChat ? '💬 Voice chat: on' : '💬 Voice chat'}
-                  </button>
-                </>
-              )}
-            </div>
-
             {reminders && (
               <div className="aura-trial">
                 <select
@@ -1400,6 +1560,44 @@ export function Preview({
                 }
               />
 
+              <button
+                type="button"
+                className="aura-voice"
+                aria-label="Speak"
+                title="Speak"
+                aria-pressed={listening}
+                disabled={pending}
+                onClick={toggleSpeak}
+              >
+                <span aria-hidden="true">🎤</span>
+              </button>
+
+              {canSpeak && (
+                <>
+                  <button
+                    type="button"
+                    className="aura-voice"
+                    aria-label="Read aloud"
+                    title="Read aloud"
+                    aria-pressed={aloud}
+                    onClick={toggleAloud}
+                  >
+                    <span aria-hidden="true">{aloud ? '🔊' : '🔈'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className="aura-voice"
+                    aria-label="Voice chat"
+                    title="Voice chat: speak and hear replies"
+                    aria-pressed={voiceChat}
+                    onClick={toggleVoiceChat}
+                  >
+                    <span aria-hidden="true">💬</span>
+                  </button>
+                </>
+              )}
+
               {pending ? (
                 <button
                   type="button"
@@ -1418,6 +1616,12 @@ export function Preview({
                 </button>
               )}
             </form>
+
+            {(listening || voiceChat) && (
+              <small>
+                {listening ? 'Listening… press the microphone to stop.' : 'Voice chat is on.'}
+              </small>
+            )}
 
             <small>
               Aurora-Web · <span role="status">{connection}</span>
