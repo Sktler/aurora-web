@@ -43,7 +43,11 @@ type Page =
   | 'Tools'
   | 'Projects'
   | 'Settings'
-  | 'Premium';
+  | 'Premium'
+  | 'Files'
+  | 'Memory'
+  | 'Plugins'
+  | 'Help';
 
 const navItems: Page[] = [
   'Home',
@@ -54,6 +58,20 @@ const navItems: Page[] = [
   'Settings',
   'Premium',
 ];
+
+const workspaceItems: Page[] = ['Projects', 'Files', 'Memory'];
+const moreItems: Page[] = ['Plugins', 'Help'];
+
+const upcoming: Record<Exclude<Page, 'Home' | 'Chat' | 'Help'>, string> = {
+  Create: 'Making images, documents and other things is not built yet.',
+  Tools: 'Tools that Aurora can use for you are not built yet.',
+  Projects: 'Keeping related chats and work together is not built yet.',
+  Settings: 'Settings are not built yet.',
+  Premium: 'There is no paid plan, and nothing to buy.',
+  Files: 'Adding and browsing files is not built yet.',
+  Memory: 'Aurora does not remember anything between visits yet.',
+  Plugins: 'Plugins are not built yet.',
+};
 
 const names = {
   river: 'River',
@@ -105,6 +123,11 @@ export function Preview({
   const current = useRef<AbortController | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const log = useRef<HTMLDivElement>(null);
+  const menu = useRef<HTMLDialogElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const moveFocus = useRef(false);
+
+  const chatting = page === 'Chat' && messages.length > 0;
 
   function update(
     change: (session: Session) => Session
@@ -149,7 +172,53 @@ export function Preview({
       log.current.scrollTop =
         log.current.scrollHeight;
     }
-  }, [messages, pending]);
+  }, [messages, pending, page]);
+
+  useEffect(() => {
+    if (moveFocus.current) {
+      moveFocus.current = false;
+      heading.current?.focus();
+    }
+  }, [page]);
+
+  useEffect(() => {
+    const wide = window.matchMedia('(min-width: 851px)');
+    const close = () => {
+      if (wide.matches) menu.current?.close();
+    };
+    wide.addEventListener('change', close);
+    return () => wide.removeEventListener('change', close);
+  }, []);
+
+  function go(next: Page) {
+    menu.current?.close();
+    setNotice('');
+    if (next === page) {
+      heading.current?.focus();
+    } else {
+      moveFocus.current = true;
+      setPage(next);
+    }
+  }
+
+  function download() {
+    menu.current?.close();
+    setNotice('The Aurora-Web app download has not been configured yet.');
+  }
+
+  function navButton(item: Page, className: string, label: string = item) {
+    return (
+      <button
+        key={label}
+        type="button"
+        className={className}
+        aria-current={label === item && page === item ? 'page' : undefined}
+        onClick={() => go(item)}
+      >
+        {label}
+      </button>
+    );
+  }
 
   function stop(clear = false) {
     current.current?.abort();
@@ -249,6 +318,7 @@ export function Preview({
   }
 
   function newChat() {
+    menu.current?.close();
     stop(true);
     setPage('Chat');
     setNotice('');
@@ -603,138 +673,358 @@ export function Preview({
           color: white;
         }
 
+        .aura-skip {
+          position: absolute;
+          left: 8px;
+          top: -100px;
+          z-index: 30;
+          padding: 12px 16px;
+          border-radius: 8px;
+          background: white;
+          color: #09090d;
+          font-weight: 700;
+        }
+
+        .aura-skip:focus {
+          top: 8px;
+        }
+
+        .aura-hidden {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip-path: inset(50%);
+          white-space: nowrap;
+        }
+
+        .aura-app h1:focus-visible,
+        .aura-thread:focus-visible {
+          outline: 2px solid #8af6dc;
+          outline-offset: 4px;
+        }
+
+        .aura-composer form:focus-within {
+          border-color: #8af6dc;
+          box-shadow: 0 0 0 1px #8af6dc;
+        }
+
+        .aura-app button,
+        .aura-app select {
+          min-height: 44px;
+        }
+
+        .aura-app .aura-composer form button {
+          width: 44px;
+          height: 44px;
+          flex: none;
+        }
+
+        .aura-app [aria-current="page"] {
+          background: #211a31;
+          color: white;
+          box-shadow: inset 3px 0 #a47aff;
+        }
+
+        .aura-subtitle p {
+          margin-bottom: 10px;
+        }
+
+        .aura-side-heading,
+        .aura-composer small {
+          color: #9d96ad;
+        }
+
+        .aura-app .aura-menu-button,
+        .aura-app .aura-header-new {
+          display: none;
+          padding: 0 12px;
+          border: 1px solid #514266;
+          border-radius: 10px;
+          background: #171421;
+          color: white;
+          font-size: 16px;
+          white-space: nowrap;
+        }
+
+        .aura-app dialog.aura-menu {
+          width: min(320px, 100% - 48px);
+          height: 100dvh;
+          max-height: 100dvh;
+          margin: 0 auto 0 0;
+          padding: 16px;
+          padding-bottom: max(16px, env(safe-area-inset-bottom));
+          overflow-y: auto;
+          border: 0;
+          border-right: 1px solid #44335c;
+          border-radius: 0;
+          background: #0c0b11;
+          color: #f5f2ff;
+        }
+
+        .aura-app .aura-menu .aura-side-link {
+          min-height: 48px;
+          padding: 12px;
+          font-size: 17px;
+          color: #f5f2ff;
+        }
+
+        .aura-menu nav {
+          margin: 12px 0;
+        }
+
+        .aura-menu-close {
+          width: 100%;
+          border: 1px solid #514266;
+          border-radius: 10px;
+          font-size: 16px;
+        }
+
+        .aura-menu .aura-download {
+          width: 100%;
+        }
+
         @media (max-width: 850px) {
           .aura-layout {
             grid-template-columns: minmax(0, 1fr);
           }
 
-          .aura-sidebar {
+          .aura-sidebar,
+          .aura-topbar .aura-nav,
+          .aura-topbar .aura-download {
             display: none;
           }
 
+          .aura-app .aura-menu-button,
+          .aura-app .aura-header-new {
+            display: block;
+          }
+
           .aura-topbar {
+            justify-content: space-between;
             flex-wrap: wrap;
-            gap: 12px;
-          }
-
-          .aura-nav {
-            order: 3;
-            flex-basis: 100%;
-          }
-        }
-
-        @media (max-width: 560px) {
-          .aura-topbar {
-            padding: 12px;
+            gap: 8px;
           }
 
           .aura-main {
-            padding: 35px 14px;
+            padding: 24px 14px max(16px, env(safe-area-inset-bottom));
+          }
+
+          .aura-composer input,
+          .aura-app select {
+            font-size: 16px;
+          }
+
+          .aura-composer small,
+          .aura-thread {
+            font-size: 16px;
           }
 
           .aura-orb {
-            width: 120px;
-            height: 120px;
+            width: 96px;
+            height: 96px;
+            margin-bottom: 20px;
           }
 
-          .aura-examples {
-            gap: 7px;
+          .aura-orb::before {
+            width: 120px;
+            height: 38px;
+          }
+
+          .aura-orb::after {
+            width: 130px;
+            height: 48px;
+          }
+        }
+
+        /* Tall phones keep the message box on screen. Short or zoomed
+           screens scroll the whole page so nothing gets squeezed. */
+        @media (max-width: 850px) and (min-height: 500px) {
+          .aura-app {
+            height: 100dvh;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+          }
+
+          .aura-layout {
+            flex: 1;
+            min-height: 0;
+            grid-template-rows: minmax(0, 1fr);
+          }
+
+          .aura-app .aura-main {
+            width: 100%;
+            margin: 0;
+            min-height: 0;
+            overflow-y: auto;
+          }
+
+          .aura-thread {
+            flex: 1 1 0;
+            min-height: 180px;
+          }
+        }
+
+        @media (max-width: 850px) and (max-height: 499px) {
+          .aura-topbar {
+            position: static;
+          }
+        }
+
+        @media (max-width: 420px) {
+          .aura-topbar {
+            padding: 10px 8px;
+          }
+
+          .aura-brand {
+            font-size: 14px;
+          }
+
+          .aura-app .aura-menu-button,
+          .aura-app .aura-header-new {
+            padding: 0 8px;
+            font-size: 15px;
+          }
+
+          .aura-brand img {
+            display: none;
           }
         }
       `}</style>
 
+      <a
+        className="aura-skip"
+        href="#aura-main"
+        onClick={event => {
+          event.preventDefault();
+          heading.current?.focus();
+        }}
+      >
+        Skip to content
+      </a>
+
       <header className="aura-topbar">
+        <button
+          type="button"
+          className="aura-menu-button"
+          aria-haspopup="dialog"
+          onClick={() => menu.current?.showModal()}
+        >
+          <span aria-hidden="true">☰</span> Menu
+        </button>
+
         <div className="aura-brand">
           <img src={mark} alt="" />
           <div>AURORA<span>-WEB</span></div>
         </div>
 
-        <nav className="aura-nav">
-          {navItems.map(item => (
-            <button
-              key={item}
-              className={page === item ? 'active' : ''}
-              onClick={() => {
-                setPage(item);
-                setNotice('');
-              }}
-            >
-              {item}
-            </button>
-          ))}
+        <nav className="aura-nav" aria-label="Main">
+          {navItems.map(item => navButton(item, ''))}
         </nav>
 
         <button
+          type="button"
           className="aura-download"
-          onClick={() =>
-            setNotice(
-              'The Aurora-Web app download has not been configured yet.'
-            )
-          }
+          onClick={download}
         >
           Download App
         </button>
+
+        <button
+          type="button"
+          className="aura-header-new"
+          onClick={newChat}
+        >
+          <span aria-hidden="true">+</span> New chat
+        </button>
       </header>
 
+      <dialog ref={menu} className="aura-menu" aria-label="Menu">
+        <button
+          type="button"
+          className="aura-menu-close"
+          onClick={() => menu.current?.close()}
+        >
+          <span aria-hidden="true">✕</span> Close menu
+        </button>
+
+        <nav aria-label="All pages">
+          {[...navItems, 'Files' as const, 'Memory' as const, ...moreItems].map(
+            item => navButton(item, 'aura-side-link')
+          )}
+        </nav>
+
+        <button
+          type="button"
+          className="aura-download"
+          onClick={download}
+        >
+          Download App
+        </button>
+      </dialog>
+
       <div className="aura-layout">
-        <aside className="aura-sidebar">
+        <aside className="aura-sidebar" aria-label="Sidebar">
           <button
+            type="button"
             className="aura-new-chat"
             onClick={newChat}
           >
             + New Chat
           </button>
 
-          <div className="aura-side-heading">
-            Workspace
-          </div>
+          <nav aria-label="Workspace">
+            <div className="aura-side-heading">
+              Workspace
+            </div>
 
-          <button
-            className="aura-side-link"
-            onClick={() => setPage('Chat')}
-          >
-            Chat History
-          </button>
+            {navButton('Chat', 'aura-side-link', 'Chat History')}
+            {workspaceItems.map(item => navButton(item, 'aura-side-link'))}
 
-          <button
-            className="aura-side-link"
-            onClick={() => setPage('Projects')}
-          >
-            Projects
-          </button>
+            <div className="aura-side-heading">
+              More
+            </div>
 
-          <button className="aura-side-link">
-            Files
-          </button>
-
-          <button className="aura-side-link">
-            Memory
-          </button>
-
-          <div className="aura-side-heading">
-            More
-          </div>
-
-          <button className="aura-side-link">
-            Plugins
-          </button>
-
-          <button className="aura-side-link">
-            Help
-          </button>
+            {moreItems.map(item => navButton(item, 'aura-side-link'))}
+          </nav>
         </aside>
 
-        <main className="aura-main">
-          {messages.length === 0 ? (
+        <main className="aura-main" id="aura-main">
+          {page !== 'Home' && page !== 'Chat' ? (
+            <section className="aura-intro">
+              <h1 ref={heading} tabIndex={-1}>{page}</h1>
+
+              {page === 'Help' ? (
+                <div className="aura-subtitle">
+                  <p>Type a message below and press the send button.</p>
+                  <p>Replies come from a test simulator. No AI model is connected.</p>
+                  <p>To stop a reply, press Stop or the Escape key.</p>
+                  <p>Chats are kept only while this page is open.</p>
+                  {reminders && (
+                    <p>Use test data only. Reminders are saved unencrypted on this device.</p>
+                  )}
+                </div>
+              ) : (
+                <p className="aura-subtitle">{upcoming[page]}</p>
+              )}
+
+              <div className="aura-examples">
+                <button type="button" onClick={() => go('Chat')}>
+                  Back to chat
+                </button>
+              </div>
+            </section>
+          ) : !chatting ? (
             <section className="aura-intro">
               <div
                 className="aura-orb"
-                aria-label="Aurora AI orb"
+                aria-hidden="true"
               >
                 <span className="aura-face">◡</span>
               </div>
 
-              <h1>
+              <h1 ref={heading} tabIndex={-1}>
                 {page === 'Home'
                   ? 'How can I help you today?'
                   : page}
@@ -758,11 +1048,14 @@ export function Preview({
               </div>
             </section>
           ) : (
+            <>
+            <h1 ref={heading} tabIndex={-1} className="aura-hidden">Chat</h1>
             <div
               className="aura-thread"
               ref={log}
               role="log"
               aria-label="Aurora conversation"
+              tabIndex={0}
             >
               {messages.map(({ speaker, text }, index) => (
                 <article
@@ -783,6 +1076,7 @@ export function Preview({
                 </p>
               )}
             </div>
+            </>
           )}
 
           <div className="aura-composer">

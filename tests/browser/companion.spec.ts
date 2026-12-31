@@ -106,3 +106,37 @@ test('unavailable storage leaves the simulated chat usable', async ({ page }) =>
   await page.getByRole('button', { name: 'Say hello' }).click();
   await expect(page.getByRole('log')).toContainText('No AI model is connected');
 });
+
+test('every menu item opens its own page and moves focus to it', async ({ page }, info) => {
+  await page.goto('/');
+  const phone = info.project.name === 'narrow';
+  for (const name of ['Create', 'Tools', 'Projects', 'Settings', 'Premium', 'Files', 'Memory', 'Plugins', 'Help']) {
+    if (phone) await page.getByRole('button', { name: 'Menu', exact: true }).click();
+    await page.getByRole('button', { name, exact: true }).first().click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
+    await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('the phone menu is keyboard usable and its controls are large enough', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Say hello' }).click();
+  const open = page.getByRole('button', { name: 'Menu', exact: true });
+  await open.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(open).toBeFocused();
+  await expect(page.getByRole('log')).not.toContainText('Reply stopped.');
+  for (const control of await page.locator('button:visible, select:visible').all()) {
+    expect((await control.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  }
+  await expect(page.getByRole('textbox')).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.getByRole('button', { name: 'New chat' }).click();
+  await expect(page.getByRole('log')).toHaveCount(0);
+});

@@ -60,6 +60,8 @@ The script uses the matching Node archive if unpacked under `%LOCALAPPDATA%\Prog
 
 Use `npm run dev` or `npm run dev:desktop` with synthetic data. No enrollment, account or model download is needed. The two test profiles are fixtures. Anyone with the open app can switch between them.
 
+At widths of 850 px and below, the top navigation and sidebar move into a **Menu** button, with **New chat** beside it. Pages other than Home, Chat and Help are placeholders that say the feature is not built. Keep controls at least 44 px tall when changing this screen.
+
 1. Send a message as River, then switch to Jules before the reply finishes. Jules starts with an empty chat. Switch back to see River's message and the cancellation. Unsent drafts clear on profile changes.
 2. Pick **Brief** for Jules and ask Aurora to say hello. Change to **Standard**. Aurora keeps Jules's thread and River keeps the original model choice. Switching models during generation stops the reply without sending anything again. Both simulators run in the interface. Chats and model choices reset on restart.
 3. Choose **+ Reminder**, select **10 seconds**, check the local time and save. Close the window or tab. After the deadline, reopen the same app or dev origin, then select the same profile. The stretch reminder becomes due in the interface. It remains visible until dismissed. Reopen after dismissal to check that it stays gone.
