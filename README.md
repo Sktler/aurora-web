@@ -1,5 +1,7 @@
 # Aurora Web
 
+> **AI agents:** read [AGENTS.md](AGENTS.md) first, before doing anything else.
+
 Aurora is a personal conversational companion with an optional self-hosted home hub. The goal is to support personal tasks without an Aurora account or hub and give people a choice of local and hosted models.
 
 ## Start contributing
