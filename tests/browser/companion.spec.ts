@@ -6,7 +6,7 @@ test('switching profiles and simulated models never redirects a pending reply', 
   const model = page.getByRole('combobox', { name: 'Simulated model on this device' });
   const input = page.getByRole('textbox');
   const thread = page.getByRole('log');
-  await expect(page.getByRole('heading')).toHaveText('Hello, River.');
+  await expect(page.getByRole('heading')).toHaveText('How can I help you today?');
   await input.fill('River question');
   await input.press('Enter');
   await expect(page.getByRole('button', { name: 'Stop reply' })).toBeVisible();
