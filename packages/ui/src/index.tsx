@@ -1,5 +1,6 @@
  
 import {
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -35,7 +36,26 @@ type Session = {
   messages: Message[];
   model: TestModel;
   aloud: boolean;
+  micAllowed: boolean;
 };
+
+// The part of the browser's speech recognition that is used here.
+type Recognizer = {
+  lang: string;
+  onresult: (event: { results: { transcript: string }[][] }) => void;
+  onerror: (event: { error: string }) => void;
+  onend: () => void;
+  start: () => void;
+  abort: () => void;
+};
+
+function recognition() {
+  const scope = window as unknown as {
+    SpeechRecognition?: new () => Recognizer;
+    webkitSpeechRecognition?: new () => Recognizer;
+  };
+  return scope.SpeechRecognition ?? scope.webkitSpeechRecognition;
+}
 
 type Page =
   | 'Home'
@@ -100,13 +120,14 @@ function localVoice() {
   return voices.find(voice => voice.lang.startsWith(language)) ?? voices[0];
 }
 
-function speak(text: string) {
+function speak(text: string, done?: () => void) {
   const voice = localVoice();
   if (!voice) return false;
   window.speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.voice = voice;
   utterance.lang = voice.lang;
+  if (done) utterance.onend = done;
   window.speechSynthesis.speak(utterance);
   return true;
 }
@@ -133,18 +154,24 @@ export function Preview({
       messages: [],
       model: 'standard',
       aloud: false,
+      micAllowed: false,
     },
     jules: {
       messages: [],
       model: 'standard',
       aloud: false,
+      micAllowed: false,
     },
   });
 
-  const { messages, model, aloud } = sessions[profile];
+  const { messages, model, aloud, micAllowed } = sessions[profile];
   const canSpeak = 'speechSynthesis' in window;
   // Read at reply time, so turning it off during a reply is respected.
   const readAloud = useRef(false);
+  const [listening, setListening] = useState(false);
+  const [voiceChat, setVoiceChat] = useState(false);
+  const recognizer = useRef<Recognizer | null>(null);
+  const talking = useRef(false);
 
   const [pending, setPending] = useState(false);
   const [draft, setDraft] = useState('');
@@ -179,16 +206,122 @@ export function Preview({
     readAloud.current = aloud;
   }, [aloud]);
 
+  const stopListening = useCallback(() => {
+    const active = recognizer.current;
+    recognizer.current = null;
+    setListening(false);
+    active?.abort();
+  }, []);
+
+  const endVoice = useCallback(() => {
+    talking.current = false;
+    setVoiceChat(false);
+    stopListening();
+    hush();
+  }, [stopListening]);
+
   useEffect(() => {
     // Some browsers load the voice list only after the first request.
     window.speechSynthesis?.getVoices();
-    return hush;
-  }, []);
+    // Never keep the microphone open in a hidden page.
+    const hidden = () => {
+      if (document.hidden) endVoice();
+    };
+    document.addEventListener('visibilitychange', hidden);
+    return () => {
+      document.removeEventListener('visibilitychange', hidden);
+      endVoice();
+    };
+  }, [endVoice]);
+
+  function listen() {
+    const Recognition = recognition();
+    if (!Recognition) return;
+    const active = new Recognition();
+    active.lang = navigator.language;
+    // Events from a recognizer that was stopped or replaced are ignored, so
+    // speech never reaches a different profile.
+    active.onresult = event => {
+      if (recognizer.current !== active) return;
+      recognizer.current = null;
+      setListening(false);
+      void send(event.results[0]?.[0]?.transcript ?? '');
+    };
+    active.onerror = event => {
+      if (recognizer.current !== active) return;
+      endVoice();
+      setNotice(
+        event.error === 'not-allowed'
+          ? 'The microphone is blocked. Allow it in your browser settings.'
+          : 'Aurora could not hear you. Press the button to try again.'
+      );
+    };
+    active.onend = () => {
+      if (recognizer.current !== active) return;
+      endVoice();
+      setNotice('Listening stopped. Press the button to try again.');
+    };
+    recognizer.current = active;
+    setListening(true);
+    setNotice('');
+    try {
+      active.start();
+    } catch {
+      endVoice();
+      setNotice('The microphone could not start.');
+    }
+  }
+
+  // Returns true when the microphone can be used now.
+  function microphoneReady() {
+    if (!window.isSecureContext || !recognition()) {
+      input.current?.focus();
+      setNotice(
+        'This browser or connection cannot use the microphone here. Tap the microphone on your keyboard instead.'
+      );
+      return false;
+    }
+    if (!micAllowed) {
+      update(session => ({ ...session, micAllowed: true }));
+      setNotice(
+        'Speaking uses your browser’s speech service, which may send audio online. Press the button again to allow it.'
+      );
+      return false;
+    }
+    return true;
+  }
+
+  function toggleSpeak() {
+    if (listening) {
+      endVoice();
+      return;
+    }
+    hush();
+    if (microphoneReady()) listen();
+  }
+
+  function toggleVoiceChat() {
+    setNotice('');
+    if (voiceChat) {
+      endVoice();
+      return;
+    }
+    stopListening();
+    if (!microphoneReady()) return;
+    talking.current = true;
+    // Listen only after Aurora stops talking, so it does not hear itself.
+    if (!speak('Voice chat is on.', () => { if (talking.current) listen(); })) {
+      talking.current = false;
+      setNotice('No on-device voice is ready in this browser. Try again in a moment.');
+      return;
+    }
+    setVoiceChat(true);
+  }
 
   function toggleAloud() {
     setNotice('');
     if (aloud) {
-      hush();
+      endVoice();
     } else if (!speak('Reading replies aloud.')) {
       setNotice('No on-device voice is ready in this browser. Try again in a moment.');
       return;
@@ -273,7 +406,7 @@ export function Preview({
   }
 
   function stop(clear = false) {
-    hush();
+    endVoice();
     current.current?.abort();
     current.current = null;
     setPending(false);
@@ -297,7 +430,7 @@ export function Preview({
   function switchProfile(next: TestProfile) {
     if (next === profile) return;
 
-    hush();
+    endVoice();
 
     if (current.current) {
       stop();
@@ -310,7 +443,7 @@ export function Preview({
   function switchModel(next: TestModel) {
     if (next === model) return;
 
-    hush();
+    endVoice();
 
     if (current.current) {
       stop();
@@ -327,6 +460,7 @@ export function Preview({
 
     if (!text || current.current) return;
 
+    stopListening();
     hush();
 
     const request = new AbortController();
@@ -355,7 +489,11 @@ export function Preview({
           speaker: 'Aurora',
           text: reply,
         });
-        if (readAloud.current) speak(reply);
+        if (talking.current) {
+          speak(reply, () => { if (talking.current) listen(); });
+        } else if (readAloud.current) {
+          speak(reply);
+        }
       }
     } catch {
       if (!request.signal.aborted) {
@@ -389,7 +527,7 @@ export function Preview({
       className="aura-app"
       onKeyDown={event => {
         if (event.key === 'Escape') {
-          hush();
+          endVoice();
         }
         if (
           event.key === 'Escape' &&
@@ -1068,7 +1206,8 @@ export function Preview({
                   <p>Replies come from a test simulator. No AI model is connected.</p>
                   <p>To stop a reply or the reading voice, press the Escape key.</p>
                   <p>Press Read aloud to hear replies. Press it again to stop.</p>
-                  <p>To talk instead of typing, use the microphone on your phone keyboard, or press the Windows key and H on a Windows computer. Those services may send audio online.</p>
+                  <p>Press Speak to say a message. Press Voice chat to talk and hear replies in turn.</p>
+                  <p>Speech is turned into text by your browser, which may send audio online. If the microphone is not available, use the one on your keyboard.</p>
                   <p>Chats are kept only while this page is open.</p>
                   {reminders && (
                     <p>Use test data only. Reminders are saved unencrypted on this device.</p>
@@ -1149,18 +1288,39 @@ export function Preview({
           )}
 
           <div className="aura-composer">
-            {canSpeak && (
-              <div className="aura-trial">
-                <button
-                  type="button"
-                  className="aura-clear"
-                  aria-pressed={aloud}
-                  onClick={toggleAloud}
-                >
-                  {aloud ? '🔊 Read aloud: on' : '🔈 Read aloud: off'}
-                </button>
-              </div>
-            )}
+            <div className="aura-trial">
+              <button
+                type="button"
+                className="aura-clear"
+                aria-pressed={listening}
+                disabled={pending}
+                onClick={toggleSpeak}
+              >
+                {listening ? '🎤 Listening… press to stop' : '🎤 Speak'}
+              </button>
+
+              {canSpeak && (
+                <>
+                  <button
+                    type="button"
+                    className="aura-clear"
+                    aria-pressed={aloud}
+                    onClick={toggleAloud}
+                  >
+                    {aloud ? '🔊 Read aloud: on' : '🔈 Read aloud: off'}
+                  </button>
+
+                  <button
+                    type="button"
+                    className="aura-clear"
+                    aria-pressed={voiceChat}
+                    onClick={toggleVoiceChat}
+                  >
+                    {voiceChat ? '💬 Voice chat: on' : '💬 Voice chat'}
+                  </button>
+                </>
+              )}
+            </div>
 
             {reminders && (
               <div className="aura-trial">

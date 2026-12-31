@@ -186,3 +186,77 @@ test('online-only voices are not used', async ({ page }) => {
   await expect(page.getByText('No on-device voice')).toBeVisible();
   expect(await spoken(page)).toEqual([]);
 });
+
+async function fakeMic(page: import('@playwright/test').Page) {
+  await page.addInitScript(() => {
+    const log: string[] = [];
+    Object.assign(window, {
+      mic: log,
+      SpeechRecognition: class {
+        onresult?: (event: unknown) => void;
+        start() {
+          log.push('start');
+          Object.assign(window, {
+            say: (text: string) => this.onresult?.({ results: [[{ transcript: text }]] }),
+          });
+        }
+        abort() { log.push('abort'); }
+      },
+    });
+  });
+}
+
+const mic = (page: import('@playwright/test').Page) =>
+  page.evaluate(() => (window as unknown as { mic: string[] }).mic);
+const say = (page: import('@playwright/test').Page, text: string) =>
+  page.evaluate(words => (window as unknown as { say: (text: string) => void }).say(words), text);
+
+test('Speak asks first, sends what was heard and drops speech after a profile change', async ({ page }) => {
+  await fakeMic(page);
+  await page.goto('/');
+  const speakButton = page.getByRole('button', { name: /Speak|Listening/ });
+  await speakButton.click();
+  await expect(page.getByText('may send audio online')).toBeVisible();
+  expect(await mic(page)).toEqual([]);
+  await speakButton.click();
+  await say(page, 'Say hello');
+  await expect(page.getByRole('log')).toContainText('No AI model is connected');
+  await speakButton.click();
+  await page.getByRole('combobox', { name: 'Test profile' }).selectOption('jules');
+  expect((await mic(page)).at(-1)).toBe('abort');
+  await say(page, 'River private words');
+  await expect(page.getByRole('log')).toHaveCount(0);
+});
+
+test('Voice chat listens again only after the reply has been read', async ({ page }) => {
+  await fakeMic(page);
+  await page.addInitScript(() => {
+    const queue: { onend?: () => void }[] = [];
+    Object.assign(window, {
+      finish: () => queue.shift()?.onend?.(),
+      SpeechSynthesisUtterance: class { constructor(public text: string) {} },
+    });
+    Object.defineProperty(window, 'speechSynthesis', { value: {
+      getVoices: () => [{ localService: true, lang: 'en-US' }],
+      speak: (utterance: { onend?: () => void }) => { queue.push(utterance); },
+      cancel: () => { queue.length = 0; },
+    } });
+  });
+  const finish = () => page.evaluate(() => (window as unknown as { finish: () => void }).finish());
+  await page.goto('/');
+  const button = page.getByRole('button', { name: /Voice chat/ });
+  await button.click();
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  expect(await mic(page)).toEqual([]);
+  await finish();
+  expect(await mic(page)).toEqual(['start']);
+  await say(page, 'Say hello');
+  await expect(page.getByRole('log')).toContainText('No AI model is connected');
+  expect(await mic(page)).toEqual(['start']);
+  await finish();
+  expect(await mic(page)).toEqual(['start', 'start']);
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+  expect((await mic(page)).at(-1)).toBe('abort');
+});
