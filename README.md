@@ -1,8 +1,15 @@
 # Aurora Web
 
 > **AI agents:** read [AGENTS.md](AGENTS.md) first, before doing anything else.
->
-> **Repository:** https://github.com/Sktler/aurora-web · Find it on GitHub by searching `Sktler/aurora-web`.
+
+## How to find this project
+
+- **Repository:** `Sktler/aurora-web`
+- **Address:** https://github.com/Sktler/aurora-web
+- **Clone:** `git clone https://github.com/Sktler/aurora-web.git`
+- **GitHub search:** `user:Sktler aurora-web`
+
+The repository is public, so any agent with web or Git access should be able to read it without signing in. Use the exact name or address; a general web search may not find it.
 
 Aurora is a personal conversational companion with an optional self-hosted home hub. The goal is to support personal tasks without an Aurora account or hub and give people a choice of local and hosted models.
 
