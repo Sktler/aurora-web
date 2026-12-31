@@ -1,10 +1,12 @@
 # Aurora Web
 
+> **AI agents:** read [AGENTS.md](AGENTS.md) first, before doing anything else.
+
 Aurora is a personal conversational companion with an optional self-hosted home hub. The goal is to support personal tasks without an Aurora account or hub and give people a choice of local and hosted models.
 
 ## Start contributing
 
-[New checkout and Copilot setup](docs/development.md#start-from-a-fresh-checkout) · [Shared agent rules](AGENTS.md) · [Reporting progress](docs/development.md#report-work-on-github)
+[New checkout and Copilot setup](docs/development.md#start-from-a-fresh-checkout) · [Shared agent rules](AGENTS.md) · [Connect any agent](docs/development.md#connect-any-agent) · [Reporting progress](docs/development.md#report-work-on-github)
 
 For the first personal companion trial, use [`prototype/personal-companion`](https://github.com/Sktler/aurora-web/tree/prototype/personal-companion) until it merges. Check the issue for the intended base before starting work.
 
