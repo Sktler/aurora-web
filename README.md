@@ -17,7 +17,7 @@ Aurora is a personal conversational companion with an optional self-hosted home 
 
 [New checkout and Copilot setup](docs/development.md#start-from-a-fresh-checkout) · [Shared agent rules](AGENTS.md) · [Connect any agent](docs/development.md#connect-any-agent) · [Reporting progress](docs/development.md#report-work-on-github)
 
-For the first personal companion trial, use [`prototype/personal-companion`](https://github.com/Sktler/aurora-web/tree/prototype/personal-companion) until it merges. Check the issue for the intended base before starting work.
+The first personal companion trial is on `main`. Check the issue for the intended base before starting work.
 
 ## Run the developer preview
 
