@@ -13,7 +13,7 @@ git branch --show-current
 git status --short --branch
 ```
 
-Check the issue for the base branch. `main` is the shared foundation. For the personal companion trial while it is unmerged, run `git switch prototype/personal-companion` in the fresh clone. Read the guide on that branch. For parallel work, create a topic branch from the agreed base, for example `git switch -c work/start-03`. Avoid sharing a working branch with another agent. Open just the `aurora-web` directory in your editor.
+Check the issue for the base branch. `main` is the shared foundation. The personal companion trial is included in it. For parallel work, create a topic branch from the agreed base, for example `git switch -c work/start-03`. Avoid sharing a working branch with another agent. Open just the `aurora-web` directory in your editor.
 
 Start with the [browser prerequisites](#prepare-another-checkout) below. The browser needs only Git, the pinned Node distribution and npm. Add Rust and native tools by target. The PowerShell helper is optional and does not install prerequisites. Follow the version files when they change.
 
@@ -26,7 +26,7 @@ The repository holds everything an agent needs, so no earlier chat or uploaded f
 
    > Work in https://github.com/Sktler/aurora-web. Read AGENTS.md, README.md and docs/development.md before doing anything. Tell me which branch you are on, whether you can push, and which checks you can run. Do not push, merge or post anything until I ask.
 
-3. **Choose the branch.** `main` is the shared foundation. The personal companion trial is on `prototype/personal-companion` until it merges, and its copy of the docs is newer for that work.
+3. **Choose the branch.** `main` holds the shared foundation and the personal companion trial.
 4. **Check push access without changing anything** with `git push --dry-run origin HEAD:refs/heads/access-check`.
 5. **Review its work on a new branch and pull request.** GitHub's checks run on pull requests that change more than Markdown.
 
