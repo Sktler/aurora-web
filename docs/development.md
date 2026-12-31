@@ -93,7 +93,7 @@ For the early Android trial, use JDK 21, Android SDK platform 36 and NDK 29.0.14
 
 | Command | What to expect |
 | --- | --- |
-| `npm run dev` | Vite serves the browser interface on `127.0.0.1:4316`. The header shows **Browser**. |
+| `npm run dev` | Vite serves the browser interface on `127.0.0.1:4316`. The footer shows **Browser**. |
 | `npm run dev:desktop` | Tauri opens its own window. The installed entry point uses Vite on `127.0.0.1:4318` during development. **Desktop** confirms a reply from the read-only Rust command. |
 | `npm run dev:hub` | Builds the web app and starts Axum on [127.0.0.1:4317](http://127.0.0.1:4317). **Local hub** confirms a valid response to `GET /api/v1/health`. Restart to pick up rebuilt assets. |
 | `npm run build:web` | Builds `apps/web/dist`. The built page checks its own host for the health endpoint. |

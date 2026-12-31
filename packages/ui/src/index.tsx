@@ -605,7 +605,7 @@ export function Preview({
 
         @media (max-width: 850px) {
           .aura-layout {
-            grid-template-columns: 1fr;
+            grid-template-columns: minmax(0, 1fr);
           }
 
           .aura-sidebar {
@@ -646,7 +646,7 @@ export function Preview({
       <header className="aura-topbar">
         <div className="aura-brand">
           <img src={mark} alt="" />
-          AURA<span>-WEB</span>
+          <div>AURORA<span>-WEB</span></div>
         </div>
 
         <nav className="aura-nav">
@@ -668,7 +668,7 @@ export function Preview({
           className="aura-download"
           onClick={() =>
             setNotice(
-              'The Aura-Web app download has not been configured yet.'
+              'The Aurora-Web app download has not been configured yet.'
             )
           }
         >
@@ -729,7 +729,7 @@ export function Preview({
             <section className="aura-intro">
               <div
                 className="aura-orb"
-                aria-label="Aura AI orb"
+                aria-label="Aurora AI orb"
               >
                 <span className="aura-face">◡</span>
               </div>
@@ -741,7 +741,7 @@ export function Preview({
               </h1>
 
               <p className="aura-subtitle">
-                Hello, I'm Aura. Your AI assistant.
+                Hello, I'm Aurora. Your AI assistant.
                 Ask a question, explore an idea,
                 or start something new.
               </p>
@@ -762,7 +762,7 @@ export function Preview({
               className="aura-thread"
               ref={log}
               role="log"
-              aria-label="Aura conversation"
+              aria-label="Aurora conversation"
             >
               {messages.map(({ speaker, text }, index) => (
                 <article
@@ -770,9 +770,7 @@ export function Preview({
                   data-speaker={speaker}
                 >
                   <strong>
-                    {speaker === 'Aurora'
-                      ? 'Aura'
-                      : speaker}
+                    {speaker}
                   </strong>
 
                   <p>{text}</p>
@@ -781,7 +779,7 @@ export function Preview({
 
               {pending && (
                 <p className="waiting">
-                  Aura is preparing a reply...
+                  Aurora is preparing a reply...
                 </p>
               )}
             </div>
@@ -807,7 +805,7 @@ export function Preview({
                 </select>
 
                 <select
-                  aria-label="Simulated model"
+                  aria-label="Simulated model on this device"
                   value={model}
                   onChange={event =>
                     switchModel(
@@ -856,10 +854,10 @@ export function Preview({
             <form onSubmit={submit}>
               <input
                 ref={input}
-                aria-label="Message Aura"
+                aria-label="Message Aurora"
                 autoComplete="off"
                 maxLength={2000}
-                placeholder="Message Aura..."
+                placeholder="Message Aurora..."
                 value={draft}
                 onChange={event =>
                   setDraft(event.target.value)
@@ -886,7 +884,7 @@ export function Preview({
             </form>
 
             <small>
-              Aura-Web · {connection}
+              Aurora-Web · <span role="status">{connection}</span>
             </small>
 
             {notice && (
