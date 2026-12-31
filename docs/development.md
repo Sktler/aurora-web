@@ -17,6 +17,21 @@ Check the issue for the base branch. `main` is the shared foundation. For the pe
 
 Start with the [browser prerequisites](#prepare-another-checkout) below. The browser needs only Git, the pinned Node distribution and npm. Add Rust and native tools by target. The PowerShell helper is optional and does not install prerequisites. Follow the version files when they change.
 
+## Connect any agent
+
+The repository holds everything an agent needs, so no earlier chat or uploaded files are required. The repository is public: reading and cloning need no sign-in. Pushing does.
+
+1. **Connect GitHub** in the agent's settings. For changes, grant write access to `Sktler/aurora-web` only. Never paste a token into a chat.
+2. **Give it this first message.**
+
+   > Work in https://github.com/Sktler/aurora-web. Read AGENTS.md, README.md and docs/development.md before doing anything. Tell me which branch you are on, whether you can push, and which checks you can run. Do not push, merge or post anything until I ask.
+
+3. **Choose the branch.** `main` is the shared foundation. The personal companion trial is on `prototype/personal-companion` until it merges, and its copy of the docs is newer for that work.
+4. **Check push access without changing anything** with `git push --dry-run origin HEAD:refs/heads/access-check`.
+5. **Review its work on a new branch and pull request.** GitHub's checks run on pull requests that change more than Markdown.
+
+A hosted agent may not be able to download the pinned Node, Rust or Playwright browser. It should say which checks it skipped and leave those to the pull request checks.
+
 ## Working with Copilot or another agent
 
 Read the [shared rules](../AGENTS.md), [product scope](product/scope.md#decision-record), [architecture overview](architecture/overview.md) and [prototype decisions](architecture/technical-foundation.md) before implementation. Use the relevant issue and linked design record for details. No prior chat, local memory or WPF checkout is required.
