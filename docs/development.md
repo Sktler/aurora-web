@@ -77,6 +77,10 @@ Use `npm run dev` or `npm run dev:desktop` with synthetic data. No enrollment, a
 
 At widths of 850 px and below, the top navigation and sidebar move into a **Menu** button, with **New chat** beside it. Pages other than Home, Chat and Help are placeholders that say the feature is not built. Keep controls at least 44 px tall when changing this screen.
 
+**Download App** opens a menu for Windows, macOS, Linux and Phone. The computer choices explain how to run Aurora from GitHub. The phone choice says Aurora is not in Google Play or the Apple App Store. No installer, release or store listing exists yet, so update the menu when one does.
+
+**Speak**, **Read aloud** and **Voice chat** are opt-in. Spoken replies use only voices the browser reports as on-device (`localService`). Speak and Voice chat use the browser's speech recognition, which may send audio to an online service, so the first press for each test profile only explains this. The microphone needs a secure context. A phone on the plain HTTP preview falls back to keyboard dictation. Listening and speaking stop on profile or model changes, Stop, Escape and when the page is hidden. Use synthetic speech for testing.
+
 1. Send a message as River, then switch to Jules before the reply finishes. Jules starts with an empty chat. Switch back to see River's message and the cancellation. Unsent drafts clear on profile changes.
 2. Pick **Brief** for Jules and ask Aurora to say hello. Change to **Standard**. Aurora keeps Jules's thread and River keeps the original model choice. Switching models during generation stops the reply without sending anything again. Both simulators run in the interface. Chats and model choices reset on restart.
 3. Choose **+ Reminder**, select **10 seconds**, check the local time and save. Close the window or tab. After the deadline, reopen the same app or dev origin, then select the same profile. The stretch reminder becomes due in the interface. It remains visible until dismissed. Reopen after dismissal to check that it stays gone.
