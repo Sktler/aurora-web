@@ -2,7 +2,7 @@
 
 **Every agent: read this file first, before any other action.** Then read [README.md](README.md) and [Connect any agent](docs/development.md#connect-any-agent). Do not push, merge or post anything until you are asked.
 
-Aurora is a personal companion with optional, independent household hubs. This repository is the clean rebuild. The Windows/WPF repository is a historical reference. Work in `Sktler/aurora-web` and keep the project usable without a second repository, a hub or an Aurora account.
+Aurora is a personal companion with optional, independent household hubs. This repository is the clean rebuild. The Windows/WPF repository is a historical reference. Work in `Sktler/aurora-web` (https://github.com/Sktler/aurora-web) and keep the project usable without a second repository, a hub or an Aurora account.
 
 ## Before editing
 
