@@ -140,3 +140,49 @@ test('the phone menu is keyboard usable and its controls are large enough', asyn
   await page.getByRole('button', { name: 'New chat' }).click();
   await expect(page.getByRole('log')).toHaveCount(0);
 });
+
+async function fakeVoice(page: import('@playwright/test').Page, local: boolean) {
+  await page.addInitScript(localService => {
+    const spoken: string[] = [];
+    Object.assign(window, {
+      spoken,
+      SpeechSynthesisUtterance: class { constructor(public text: string) {} },
+    });
+    Object.defineProperty(window, 'speechSynthesis', { value: {
+      getVoices: () => [{ localService, lang: 'en-US' }],
+      speak: (utterance: { text: string }) => { spoken.push(utterance.text); },
+      cancel: () => { spoken.push('(cancel)'); },
+    } });
+  }, local);
+}
+
+const spoken = (page: import('@playwright/test').Page) =>
+  page.evaluate(() => (window as unknown as { spoken: string[] }).spoken.filter(text => text !== '(cancel)'));
+
+test('replies are read aloud only when turned on, and only for that profile', async ({ page }) => {
+  await fakeVoice(page, true);
+  await page.goto('/');
+  const toggle = page.getByRole('button', { name: /Read aloud/ });
+  await page.getByRole('button', { name: 'Say hello' }).click();
+  await expect(page.getByRole('log')).toContainText('No AI model is connected');
+  expect(await spoken(page)).toEqual([]);
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('textbox').fill('Say hello');
+  await page.getByRole('textbox').press('Enter');
+  await expect.poll(async () => (await spoken(page)).length).toBe(2);
+  expect((await spoken(page))[1]).toContain('No AI model is connected');
+  await page.getByRole('combobox', { name: 'Test profile' }).selectOption('jules');
+  expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken.at(-1))).toBe('(cancel)');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('online-only voices are not used', async ({ page }) => {
+  await fakeVoice(page, false);
+  await page.goto('/');
+  const toggle = page.getByRole('button', { name: /Read aloud/ });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByText('No on-device voice')).toBeVisible();
+  expect(await spoken(page)).toEqual([]);
+});

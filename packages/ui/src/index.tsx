@@ -34,6 +34,7 @@ type Message = {
 type Session = {
   messages: Message[];
   model: TestModel;
+  aloud: boolean;
 };
 
 type Page =
@@ -90,6 +91,30 @@ const hosts = {
   hub: 'Local hub',
 };
 
+// Only voices that run on this device, so reply text is not sent to a speech service.
+function localVoice() {
+  const voices = window.speechSynthesis
+    ?.getVoices()
+    .filter(voice => voice.localService) ?? [];
+  const language = navigator.language.slice(0, 2);
+  return voices.find(voice => voice.lang.startsWith(language)) ?? voices[0];
+}
+
+function speak(text: string) {
+  const voice = localVoice();
+  if (!voice) return false;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.voice = voice;
+  utterance.lang = voice.lang;
+  window.speechSynthesis.speak(utterance);
+  return true;
+}
+
+function hush() {
+  window.speechSynthesis?.cancel();
+}
+
 export function Preview({
   client,
   host,
@@ -107,14 +132,19 @@ export function Preview({
     river: {
       messages: [],
       model: 'standard',
+      aloud: false,
     },
     jules: {
       messages: [],
       model: 'standard',
+      aloud: false,
     },
   });
 
-  const { messages, model } = sessions[profile];
+  const { messages, model, aloud } = sessions[profile];
+  const canSpeak = 'speechSynthesis' in window;
+  // Read at reply time, so turning it off during a reply is respected.
+  const readAloud = useRef(false);
 
   const [pending, setPending] = useState(false);
   const [draft, setDraft] = useState('');
@@ -143,6 +173,28 @@ export function Preview({
       ...session,
       messages: [...session.messages, message],
     }));
+  }
+
+  useEffect(() => {
+    readAloud.current = aloud;
+  }, [aloud]);
+
+  useEffect(() => {
+    // Some browsers load the voice list only after the first request.
+    window.speechSynthesis?.getVoices();
+    return hush;
+  }, []);
+
+  function toggleAloud() {
+    setNotice('');
+    if (aloud) {
+      hush();
+    } else if (!speak('Reading replies aloud.')) {
+      setNotice('No on-device voice is ready in this browser. Try again in a moment.');
+      return;
+    }
+    readAloud.current = !aloud;
+    update(session => ({ ...session, aloud: !aloud }));
   }
 
   useEffect(() => {
@@ -221,6 +273,7 @@ export function Preview({
   }
 
   function stop(clear = false) {
+    hush();
     current.current?.abort();
     current.current = null;
     setPending(false);
@@ -244,6 +297,8 @@ export function Preview({
   function switchProfile(next: TestProfile) {
     if (next === profile) return;
 
+    hush();
+
     if (current.current) {
       stop();
     }
@@ -254,6 +309,8 @@ export function Preview({
 
   function switchModel(next: TestModel) {
     if (next === model) return;
+
+    hush();
 
     if (current.current) {
       stop();
@@ -269,6 +326,8 @@ export function Preview({
     const text = value.trim();
 
     if (!text || current.current) return;
+
+    hush();
 
     const request = new AbortController();
     current.current = request;
@@ -296,6 +355,7 @@ export function Preview({
           speaker: 'Aurora',
           text: reply,
         });
+        if (readAloud.current) speak(reply);
       }
     } catch {
       if (!request.signal.aborted) {
@@ -328,6 +388,9 @@ export function Preview({
     <div
       className="aura-app"
       onKeyDown={event => {
+        if (event.key === 'Escape') {
+          hush();
+        }
         if (
           event.key === 'Escape' &&
           current.current &&
@@ -726,6 +789,10 @@ export function Preview({
           box-shadow: inset 3px 0 #a47aff;
         }
 
+        .aura-clear[aria-pressed="true"] {
+          border-color: #8af6dc;
+        }
+
         .aura-subtitle p {
           margin-bottom: 10px;
         }
@@ -999,7 +1066,9 @@ export function Preview({
                 <div className="aura-subtitle">
                   <p>Type a message below and press the send button.</p>
                   <p>Replies come from a test simulator. No AI model is connected.</p>
-                  <p>To stop a reply, press Stop or the Escape key.</p>
+                  <p>To stop a reply or the reading voice, press the Escape key.</p>
+                  <p>Press Read aloud to hear replies. Press it again to stop.</p>
+                  <p>To talk instead of typing, use the microphone on your phone keyboard, or press the Windows key and H on a Windows computer. Those services may send audio online.</p>
                   <p>Chats are kept only while this page is open.</p>
                   {reminders && (
                     <p>Use test data only. Reminders are saved unencrypted on this device.</p>
@@ -1080,6 +1149,19 @@ export function Preview({
           )}
 
           <div className="aura-composer">
+            {canSpeak && (
+              <div className="aura-trial">
+                <button
+                  type="button"
+                  className="aura-clear"
+                  aria-pressed={aloud}
+                  onClick={toggleAloud}
+                >
+                  {aloud ? '🔊 Read aloud: on' : '🔈 Read aloud: off'}
+                </button>
+              </div>
+            )}
+
             {reminders && (
               <div className="aura-trial">
                 <select
