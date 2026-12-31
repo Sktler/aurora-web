@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import examples from '../../../contracts/preview.json';
-import { parsePreviewInfo, simulatedClient } from './index';
+import { parsePreviewInfo, parseReminder, simulatedClient } from './index';
 
 describe('preview contract', () => {
   it('accepts the Rust examples only for their intended host', () => {
@@ -9,6 +9,18 @@ describe('preview contract', () => {
     for (const invalid of [null, {}, examples.desktop,
       { ...examples.hub, simulated: false }, { ...examples.hub, protocolVersion: 2 }]) {
       expect(() => parsePreviewInfo(invalid, 'hub')).toThrow();
+    }
+  });
+});
+
+describe('test reminder response', () => {
+  it('accepts empty slots and rejects invalid times and contradictory states', () => {
+    const reminder = { at: 1000, raised: true, announce: true };
+    expect(parseReminder(null)).toBeNull();
+    expect(parseReminder(reminder)).toEqual(reminder);
+    for (const invalid of [undefined, {}, { ...reminder, at: 0 }, { ...reminder, at: Infinity },
+      { ...reminder, at: 1.5 }, { ...reminder, raised: false }, { ...reminder, announce: 'yes' }]) {
+      expect(() => parseReminder(invalid)).toThrow();
     }
   });
 });

@@ -1,3 +1,6 @@
+import type { TestModel } from './trial';
+export * from './trial';
+
 export type PreviewHost = 'browser' | 'desktop' | 'hub';
 
 export function parsePreviewInfo(value: unknown, expected: 'hub' | 'desktop'): PreviewHost {
@@ -11,18 +14,22 @@ export function parsePreviewInfo(value: unknown, expected: 'hub' | 'desktop'): P
 }
 
 export interface ConversationClient {
-  reply(message: string, signal: AbortSignal): Promise<string>;
+  reply(message: string, signal: AbortSignal, model?: TestModel): Promise<string>;
 }
 
 // The fixture deliberately has no network, credentials, persistence or tool access.
 export const simulatedClient: ConversationClient = {
-  reply(message, signal) {
+  reply(message, signal, model = 'standard') {
     return new Promise((resolve, reject) => {
       signal.throwIfAborted();
       const timeout = setTimeout(() => {
         signal.removeEventListener('abort', cancel);
         const text = message.toLowerCase();
-        if (text.includes('saved') || text.includes('private')) {
+        if (model === 'brief') {
+          resolve(text.includes('saved') || text.includes('private')
+            ? 'Chat stays in memory until reload.'
+            : 'Hello! Brief simulator here. No AI model is connected.');
+        } else if (text.includes('saved') || text.includes('private')) {
           resolve('This conversation stays in memory. Clear it here or reload the page to start fresh.');
         } else if (text.includes('test') || text.includes('try')) {
           resolve('Try sending a message, then stop the reply. You can also clear this conversation or reload to reset it.');

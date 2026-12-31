@@ -71,6 +71,20 @@ Open [the local web app](http://127.0.0.1:4316). Try **Say hello**, type a messa
 
 The script uses the matching Node archive if unpacked under `%LOCALAPPDATA%\Programs\AuroraDevTools\node-v26.15.1-win-x64`, adds the Cargo tools directory and locates the installed Android NDK. It only changes the current shell. It does not download tools or replace a system Node installation. Other machines can use their own Node version manager. Use `npm.cmd` and `npx.cmd` on Windows if the PowerShell equivalents are unavailable.
 
+## Try the personal companion
+
+Use `npm run dev` or `npm run dev:desktop` with synthetic data. No enrollment, account or model download is needed. The two test profiles are fixtures. Anyone with the open app can switch between them.
+
+At widths of 850 px and below, the top navigation and sidebar move into a **Menu** button, with **New chat** beside it. Pages other than Home, Chat and Help are placeholders that say the feature is not built. Keep controls at least 44 px tall when changing this screen.
+
+1. Send a message as River, then switch to Jules before the reply finishes. Jules starts with an empty chat. Switch back to see River's message and the cancellation. Unsent drafts clear on profile changes.
+2. Pick **Brief** for Jules and ask Aurora to say hello. Change to **Standard**. Aurora keeps Jules's thread and River keeps the original model choice. Switching models during generation stops the reply without sending anything again. Both simulators run in the interface. Chats and model choices reset on restart.
+3. Choose **+ Reminder**, select **10 seconds**, check the local time and save. Close the window or tab. After the deadline, reopen the same app or dev origin, then select the same profile. The stretch reminder becomes due in the interface. It remains visible until dismissed. Reopen after dismissal to check that it stays gone.
+
+Each test profile has one fixed stretch reminder. Its slot, deadline and raised flag are the only trial data saved. The deadline is an absolute time on the test device. The app checks overdue reminders when the profile is visible again. The first window to claim a due reminder requests one in-app announcement. Other windows can show the outstanding reminder without announcing it again. The claim is separate from dismissal. It cannot prove that a person heard or saw an alert. There is no background service or operating-system notification.
+
+The [installed command](../apps/installed/src-tauri/src/reminder.rs) uses [SQLite](../crates/storage/src/trial.rs) at `stretch-trial-v1.sqlite3` in the app's local data directory. The [Vite development simulator](../apps/web/src/trial.ts) uses local storage and a browser lock for each fixed test slot. These two stores are independent. The hub build has neither interface. The test records are unencrypted. Keep real data out of this experiment until profile unlocking and encrypted storage are implemented.
+
 ## Prepare another checkout
 
 1. Install Git and [Node.js](https://nodejs.org/en/download) matching [`.node-version`](../.node-version). The initial pins are Node 26.15.1 and npm 11.21.3. Use the root [package manifest](../package.json) and lockfile for all workspaces.
@@ -96,7 +110,7 @@ For the early Android trial, use JDK 21, Android SDK platform 36 and NDK 29.0.14
 
 | Command | What to expect |
 | --- | --- |
-| `npm run dev` | Vite serves the browser interface on `127.0.0.1:4316`. The header shows **Browser**. |
+| `npm run dev` | Vite serves the browser interface on `127.0.0.1:4316`. The footer shows **Browser**. |
 | `npm run dev:desktop` | Tauri opens its own window. The installed entry point uses Vite on `127.0.0.1:4318` during development. **Desktop** confirms a reply from the read-only Rust command. |
 | `npm run dev:hub` | Builds the web app and starts Axum on [127.0.0.1:4317](http://127.0.0.1:4317). **Local hub** confirms a valid response to `GET /api/v1/health`. Restart to pick up rebuilt assets. |
 | `npm run build:web` | Builds `apps/web/dist`. The built page checks its own host for the health endpoint. |
@@ -108,8 +122,8 @@ To change the hub port, set `AURORA_HUB_PORT` before launching it. Keep listener
 ## Where to make changes
 
 - [Shared screen](../packages/ui/src/index.tsx) and [styles](../packages/ui/src/style.css) handle the conversation and cancellation controls. [Client](../packages/client/src/index.ts) defines the simulated provider and validates preview responses. Messages live only in the current page or window.
-- [Browser](../apps/web/src/main.tsx) and [installed](../apps/installed/src/main.tsx) have separate entry points. Keep Tauri imports in the installed app. The native [command](../apps/installed/src-tauri/src/lib.rs) only returns preview metadata. No file, microphone, notification or device permissions are granted.
-- [Hub](../apps/hub/src/main.rs) serves the browser build and its health endpoint. Both Rust hosts use [shared types](../crates/core/src/lib.rs) and independently test an [in-memory SQLite connection](../crates/storage/src/lib.rs) on startup. Neither stores a chat or reminder.
+- [Browser](../apps/web/src/main.tsx) and [installed](../apps/installed/src/main.tsx) have separate entry points. Keep Tauri imports in the installed app. The [main window](../apps/installed/src-tauri/tauri.conf.json) can request preview metadata or operate the fixed test reminder. There is no general file, microphone, notification or device command.
+- [Hub](../apps/hub/src/main.rs) serves the browser build and its health endpoint. Both Rust hosts use [shared types](../crates/core/src/lib.rs) and independently test an [in-memory SQLite connection](../crates/storage/src/lib.rs) on startup. Only the installed app has the separate on-disk SQLite trial store. The hub stores no personal data.
 - Use synthetic data. Keep credentials, test recordings, personal information and local databases out of source, logs, screenshots and test fixtures. Keep discovery, remote access and live side effects off during this trial.
 
 ## Verify changes
@@ -126,4 +140,4 @@ To change the hub port, set `AURORA_HUB_PORT` before launching it. Keep listener
 
 [CI](../.github/workflows/foundation.yml) defines Linux web and hub checks and a Windows Rust and desktop build for code changes. It does not publish, sign, or test device hardware. Record real-device and simulator results separately in the relevant issue.
 
-The next prototype combines [START](https://github.com/Sktler/aurora-web/issues/1), [TALK](https://github.com/Sktler/aurora-web/issues/2) and [PLAN](https://github.com/Sktler/aurora-web/issues/4). Start with one local profile and companion. Exercise model switching, cancellation during profile changes and one reminder delivered exactly once across restart. Keep the OS assistant discussion separate.
+The first prototype draws from [START](https://github.com/Sktler/aurora-web/issues/1), [TALK](https://github.com/Sktler/aurora-web/issues/2) and [PLAN](https://github.com/Sktler/aurora-web/issues/4). These issues cover the full product behavior. The synthetic trial exercises a subset. Secure personal profiles, real providers and background delivery require separate verification. OS assistant goals remain deferred.

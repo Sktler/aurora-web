@@ -23,6 +23,8 @@ For the first personal companion trial, use [`prototype/personal-companion`](htt
 
 The browser, desktop and hub share a conversation screen. Try a sample, type a message, stop a reply or clear the chat. The simulator keeps the conversation in memory and uses no model, account, API key or household devices. Use synthetic data only.
 
+In `npm run dev` and `npm run dev:desktop`, switch between River and Jules while Aurora replies. Try the Standard and Brief simulators, then schedule a stretch break and reopen the same profile after the deadline. Only the fixed test reminder survives a restart. The hub page keeps the original simulator without personal storage. See [the prototype exercise](docs/development.md#try-the-personal-companion) for limits.
+
 With Git and the Node version in [`.node-version`](.node-version), run these commands from the repository root.
 
 ```sh

@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import { parsePreviewInfo, simulatedClient, type PreviewHost } from '@aurora/client';
 import { Preview } from '@aurora/ui';
+import { browserTrial } from './trial';
 
 async function host(): Promise<PreviewHost> {
   if (import.meta.env.DEV) return 'browser';
@@ -12,5 +13,5 @@ async function host(): Promise<PreviewHost> {
 }
 
 createRoot(document.getElementById('root')!).render(
-  <Preview host={host()} client={simulatedClient} />,
+  <Preview host={host()} client={simulatedClient} reminders={import.meta.env.DEV ? browserTrial : undefined} />,
 );

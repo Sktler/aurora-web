@@ -9,6 +9,9 @@ test('the Rust hub serves the browser build and only handles preview reads', asy
   await page.goto('/');
   await expect(page.getByRole('status')).toHaveText('Local hub');
   expect(await page.evaluate(() => '__TAURI_INTERNALS__' in window)).toBe(false);
+  await expect(page.getByRole('combobox', { name: 'Test profile' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '+ Reminder' })).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.length)).toBe(0);
   const requests: string[] = [];
   page.on('request', request => { requests.push(request.url()); });
   await page.getByRole('button', { name: 'Say hello' }).click();

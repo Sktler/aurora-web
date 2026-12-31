@@ -1,0 +1,36 @@
+.trial, .reminder, .delays, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.trial { margin-bottom: 12px; font-size: 14px; color: #becde6; }
+.trial .clear { margin-left: auto; }
+.pill, .trial select, .context select, .reminder button {
+  border: 1px solid #34435c; padding: 8px 12px; border-radius: 14px; min-height: 40px;
+  background: #172337; color: #d9e4f7; font-size: 14px; cursor: pointer; font-family: inherit;
+}
+button.pill:hover, .reminder button:hover, select:hover { border-color: #7debd1; }
+select:focus-visible { outline: 2px solid #8af6dc; outline-offset: 3px; }
+.reminder { padding-left: 6px; }
+.reminder[data-due=true] { color: #90f8da; }
+.error { color: #ffcb9b; }
+dialog {
+  width: min(390px, calc(100% - 28px)); color: #f1f6ff; background: #111c30;
+  padding: 26px; border: 1px solid #354967; border-radius: 24px;
+}
+dialog::backdrop { background: #020715be; }
+dialog h2 { margin: 8px 0 14px; font-size: 24px; font-weight: 550; letter-spacing: -.03em; }
+dialog p { color: #bdcbe2; font-size: 15px; line-height: 1.55; }
+.eyebrow { color: #86e8ce; font-size: 13px; }
+.delays { margin: 18px 0; }
+.actions { margin-top: 24px; justify-content: flex-end; }
+.pill.primary { background: #7debd1; color: #0b2634; font-weight: 600; }
+button:disabled { opacity: .7; }
+@media (max-width: 480px) {
+  .context { flex-wrap: wrap; justify-content: flex-end; }
+  .context select, .trial select, .pill, .reminder button { padding: 7px; font-size: 13px; }
+  .trial { gap: 6px; }
+  .trial .clear { padding: 0; }
+  .reminder { order: 1; width: 100%; justify-content: space-between; padding: 0; font-size: 13px; }
+  .intro { padding: 10px 0; }
+  .composer { padding-top: 12px; }
+}
+@media (max-height: 680px) and (max-width: 480px) {
+  .orb { display: none; }
+}
